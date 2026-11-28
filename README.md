@@ -1,6 +1,6 @@
 Сервис расчета координат и скорости спутников по орбитальным данным Celestrak
 
-## Стек тех.
+## Стек 
 - FastAPI 
 - httpx 
 - Pydantic 
@@ -11,6 +11,7 @@
 
 ## Запуск
 cd src
+
 python -m uvicorn app.main:app --reload
 
 документация: http://127.0.0.1:8000/docs
