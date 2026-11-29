@@ -26,7 +26,11 @@ class CelestrakClient:
             url = f"{self.BASE_URL}?GROUP={group}&FORMAT=json"
             try:
                 async with httpx.AsyncClient() as client:
-                    response = await client.get(url, headers={"User-Agent": "SatPass/1.0"})
+                    response = await client.get(
+                        url, 
+                        headers={"User-Agent": "SatPass-API/1.0 (student-project)"},
+                        timeout=15.0 
+                    )
                     response.raise_for_status()
                     data = response.json()
 
@@ -44,7 +48,7 @@ class CelestrakClient:
         for item in raw_json:
             sat = {
                 "name": item.get("OBJECT_NAME"),
-                "norad_id": item.get("NORAD_CAT_ID"),
+                "norad_id": int(item["NORAD_CAT_ID"]),
                 "mean_motion": float(item["MEAN_MOTION"]),
                 "eccentricity": float(item["ECCENTRICITY"]),
                 "inclination": float(item["INCLINATION"]),

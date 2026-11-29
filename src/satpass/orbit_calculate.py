@@ -50,3 +50,50 @@ def object_coordinates(
     Z = r * (mt.sin(u) * mt.sin(i_rad))
 
     return X, Y, Z, r, v
+
+def calculate_topocentric(X, Y, Z, lat_deg, lon_deg, dt_utc):
+    """
+    Переводит ECI в Азимут и Угол места.
+    dt_utc - текущее время в секундах .
+    """
+    import math
+    from datetime import datetime, timezone
+    
+    J2000 = 2451545.0
+
+    jd = (dt_utc / 86400.0) + 2440587.5 
+    T = (jd - J2000) / 36525.0
+    gmst_deg = 280.46061837 + 360.98564736629 * (jd - J2000) + 0.000387933 * T**2
+    gmst_rad = math.radians(gmst_deg % 360)
+
+
+    X_ecef = X * math.cos(gmst_rad) + Y * math.sin(gmst_rad)
+    Y_ecef = -X * math.sin(gmst_rad) + Y * math.cos(gmst_rad)
+    Z_ecef = Z
+    
+  
+    lat_rad = math.radians(lat_deg)
+    lon_rad = math.radians(lon_deg)
+    
+    R_earth = 6378.1
+    obs_x = R_earth * math.cos(lat_rad) * math.cos(lon_rad)
+    obs_y = R_earth * math.cos(lat_rad) * math.sin(lon_rad)
+    obs_z = R_earth * math.sin(lat_rad)
+    
+    dx = X_ecef - obs_x
+    dy = Y_ecef - obs_y
+    dz = Z_ecef - obs_z
+    
+   
+    east = -math.sin(lon_rad) * dx + math.cos(lon_rad) * dy
+    north = -math.sin(lat_rad) * math.cos(lon_rad) * dx - math.sin(lat_rad) * math.sin(lon_rad) * dy + math.cos(lat_rad) * dz
+    up = math.cos(lat_rad) * math.cos(lon_rad) * dx + math.cos(lat_rad) * math.sin(lon_rad) * dy + math.sin(lat_rad) * dz
+    
+   
+    azimuth = math.degrees(math.atan2(east, north))
+    if azimuth < 0:
+        azimuth += 360
+        
+    elevation = math.degrees(math.atan2(up, math.sqrt(east**2 + north**2)))
+    
+    return azimuth, elevation

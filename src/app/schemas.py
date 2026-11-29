@@ -15,3 +15,10 @@ class OrbitResponse(BaseModel):
     Z: float
     altitude_km: float
     velocity_km_s: float
+    
+class ObserverResponse(BaseModel):
+    name: str
+    altitude_km: float
+    azimuth_deg: float  # 0  Север, 90  Восток
+    elevation_deg: float # 0  горизонт, 90  зенит
+    is_visible: bool     
